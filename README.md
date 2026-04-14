@@ -12,6 +12,31 @@ A Discord bot for managing Valorant matchmaking queues for the Indian community.
 - Python 3.8 or higher
 - Discord Bot Token (see setup instructions below)
 - Git
+- PostgreSQL
+
+## Full Dependency List
+
+### Python dependencies
+
+- discord.py>=2.3.0
+- python-dotenv>=1.0.0
+- asyncpg>=0.29.0
+- google-generativeai>=0.3.0
+- Pillow>=10.0.0
+
+### Raspberry Pi system dependencies
+
+- python3
+- python3-pip
+- python3-venv
+- python3-dev
+- build-essential
+- pkg-config
+- libjpeg-dev
+- zlib1g-dev
+- libpng-dev
+- postgresql
+- postgresql-contrib
 
 ## Setup Instructions
 
@@ -70,11 +95,12 @@ python bot.py
 # Update system
 sudo apt update && sudo apt upgrade -y
 
-# Install Python and pip (if not already installed)
-sudo apt install python3 python3-pip python3-venv git -y
-
-# Install system dependencies for Pillow (required for image processing)
-sudo apt install libjpeg-dev zlib1g-dev libpng-dev -y
+# Install system dependencies
+sudo apt install -y \
+   python3 python3-pip python3-venv python3-dev \
+   build-essential pkg-config git \
+   libjpeg-dev zlib1g-dev libpng-dev \
+   postgresql postgresql-contrib
 
 # Navigate to home directory
 cd ~
@@ -89,15 +115,9 @@ python3 -m venv venv
 # Activate virtual environment
 source venv/bin/activate
 
-# Upgrade pip first
-pip install --upgrade pip
-
-# Install dependencies one by one to avoid timeouts
-pip install discord.py>=2.3.0
-pip install python-dotenv>=1.0.0
-pip install asyncpg>=0.29.0
-pip install google-generativeai>=0.3.0
-pip install Pillow>=10.0.0
+# Use the safe installer (downloads binary wheels first, avoids source builds)
+chmod +x install_dependencies.sh
+./install_dependencies.sh
 
 # Configure environment variables
 cp .env.example .env
@@ -114,25 +134,23 @@ python bot.py
 #### Setting up the Systemd Service
 
 ```bash
-# Copy the service file to systemd directory
-sudo cp valmindiaqueue.service /etc/systemd/system/
+# Install and start a 24/7 auto-restart service
+chmod +x install_service_24_7.sh
+./install_service_24_7.sh
+```
 
-# If your username is not 'pi', edit the service file
-sudo nano /etc/systemd/system/valmindiaqueue.service
-# Change 'User=pi' to your username
-# Change all paths from /home/pi/ to your home directory
+### 3.1 Create a Separate PostgreSQL Database (same schema, no app changes)
 
-# Reload systemd to recognize the new service
-sudo systemctl daemon-reload
+```bash
+# Start PostgreSQL service
+sudo systemctl enable postgresql
+sudo systemctl start postgresql
 
-# Enable the service to start on boot
-sudo systemctl enable valmindiaqueue
+# Create a separate DB + user and apply schema.sql automatically
+chmod +x create_separate_postgres_db.sh
+./create_separate_postgres_db.sh valmindiaqueue_alt valmbot_alt your_secure_password_here
 
-# Start the service
-sudo systemctl start valmindiaqueue
-
-# Check status
-sudo systemctl status valmindiaqueue
+# Update DATABASE_URL in .env with the value printed by the script
 ```
 
 #### Managing the Service
@@ -300,6 +318,15 @@ Get verified**: Click the ✅ "Get Verified" button in the verification channel
 
 This usually happens when installing Pillow on Raspberry Pi. Try these solutions:
 
+**Recommended fix (best): Use wheel download first**
+```bash
+source venv/bin/activate
+chmod +x install_dependencies.sh
+./install_dependencies.sh
+```
+
+This script downloads prebuilt wheels into `wheelhouse/` and installs from local files, so pip does not attempt heavy source compilation.
+
 **Solution 1: Install system dependencies one by one**
 ```bash
 sudo apt update
@@ -363,5 +390,3 @@ Feel free to submit issues and pull requests!
 ## License
 
 MIT License
-#   V E G A - Q U E U E  
- 

@@ -1,5 +1,16 @@
 # PostgreSQL Setup for Raspberry Pi
 
+## Fast Option: Create Separate DB With Same Schema
+
+From the project root, run:
+
+```bash
+chmod +x create_separate_postgres_db.sh
+./create_separate_postgres_db.sh valmindiaqueue_alt valmbot_alt your_secure_password_here
+```
+
+This creates a separate database + user and applies `schema.sql` automatically.
+
 ## Installation Steps
 
 Run these commands on your Raspberry Pi:
